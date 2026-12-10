@@ -1,0 +1,24 @@
+[package]
+name = "edupay-api"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+axum.workspace = true
+edupay-api-contracts = { path = "../../crates/api_contracts" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+edupay-domain = { path = "../../crates/domain" }
+edupay-auth = { path = "../../crates/auth" }
+serde.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+sqlx.workspace = true
+serde_json.workspace = true
+http.workspace = true
+edupay-database = { path = "../../crates/database" }
+edupay-qr = { path = "../../crates/qr" }
+tower-http.workspace = true

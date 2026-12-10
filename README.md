@@ -53,11 +53,11 @@ Parents can send payments digitally, schools can verify them instantly, and ever
 ![EduPay Architecture](docs/architecture.png)
 
 - Frontend: React (implemented)
-- Backend: Node.js + Express 
+- Backend: Rust (Axum) with PostgreSQL via SQLx 
 - Blockchain: Stellar Network
 - Smart Contracts: Soroban (Rust)
 - Payments: USDC on Stellar
-- Wallets: Stellar Keypairs
+- Wallets: browser wallet interaction only; EduPay never stores private keys
 
 ---
 
@@ -81,12 +81,12 @@ EduPay Africa is designed to support the full education journey:
 
 ### Implemented
 
-- Payment API (`/pay`)
+- Rust Axum payment-intent API (Phase 2)
 - Transaction history (`/pay/history`)
 - Input validation (amount, receiver)
 - Basic authorization layer (API key)
 - Secure transaction logging (JSON)
-- Mock Stellar payment integration (production-ready design)
+- Server-controlled payment-intent lifecycle; real Stellar verification is reserved for Phase 3
 
 ### Planned
 
@@ -106,7 +106,7 @@ EduPay Africa is designed to support the full education journey:
 
 **Current Stage: MVP Prototype**
 
-EduPay Africa is currently in its Minimum Viable Product (MVP) stage, demonstrating the core tuition payment functionality. The platform uses Stellar smart contracts for secure, transparent, and blockchain-based payments, with a Node.js backend handling request processing, validation, and logging.
+EduPay Africa is currently in its Minimum Viable Product (MVP) stage, demonstrating the core tuition payment functionality. The platform uses a Rust-first backend (Axum + SQLx) for request processing, validation, authentication, authorization, payment intents, and audit logging. Stellar Testnet transaction submission is intentionally reserved for Phase 3.
 ---
 
 ## 🌍 Impact
@@ -200,4 +200,6 @@ Unauthorized copying, modification, distribution, or use of this code is strictl
 **Sandrine TUMUKUNDE**  
 Solo Builder | Africa  
 Built with ❤️ on Stellar
+
+
 
