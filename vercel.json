@@ -1,0 +1,9 @@
+{
+  "buildCommand": "cd frontend/edupay-frontend && npm run build",
+  "outputDirectory": "frontend/edupay-frontend/build",
+  "framework": "create-react-app",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/((?!static|favicon.ico|manifest.json|asset-manifest.json).*)", "destination": "/index.html" }
+  ]
+}

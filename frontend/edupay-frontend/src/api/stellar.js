@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:5000/api/stellar";
+const BASE_URL = `${process.env.REACT_APP_API_URL || ""}/api/stellar`;
 
 export async function fetchTransactions() {
   const res = await fetch(`${BASE_URL}/history`);
