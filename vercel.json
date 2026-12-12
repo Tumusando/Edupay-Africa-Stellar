@@ -1,7 +1,7 @@
 {
-  "buildCommand": "cd frontend/edupay-frontend && npm run build",
-  "outputDirectory": "frontend/edupay-frontend/build",
-  "framework": "create-react-app",
+  "buildCommand": "npm install --prefix apps/web && npm run build --prefix apps/web",
+  "outputDirectory": "apps/web/dist",
+  "framework": "vite",
   "rewrites": [
     { "source": "/((?!api(?:/|$)|static|favicon.ico|manifest.json|asset-manifest.json).*)", "destination": "/index.html" }
   ]

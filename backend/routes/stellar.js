@@ -1,54 +1,38 @@
-import express from "express";
+const express = require('express');
+const { Horizon, Keypair, Networks, TransactionBuilder, Operation, Asset, Memo } = require('@stellar/stellar-sdk');
+
 const router = express.Router();
+const server = new Horizon.Server(process.env.STELLAR_HORIZON_URL || 'https://horizon-testnet.stellar.org');
+const networkPassphrase = process.env.STELLAR_NETWORK_PASSPHRASE || Networks.TESTNET;
+const transactions = [];
 
-// Mock transactions
-const mockTransactions = [
-  {
-    hash: "59c66b1e7001f50f9b7ea49a44238ca45ccf28c8713605f6dd65c9e1285b4ca9",
-    date: "2026-02-21T10:56:03Z",
-    status: "Success",
-  },
-  {
-    hash: "7d5832a988210042724661338812ea2d7b8a6e8435d0788a4ca7f076ac2aada5",
-    date: "2026-02-21T10:55:23Z",
-    status: "Success",
-  },
-  {
-    hash: "d5cfba488e2c3f4daaa0a979e5955cebf11e697d1950e4fe1403e52f8ddcdf45",
-    date: "2026-02-21T10:10:40Z",
-    status: "Success",
-  },
-];
+router.get('/history', (_req, res) => res.json({ success: true, payments: transactions }));
 
-// GET /api/stellar/history
-router.get("/history", (req, res) => {
-  res.json({
-    success: true,
-    payments: mockTransactions,
-  });
+router.post('/pay', async (req, res) => {
+  const { toPublicKey, amount, memo } = req.body || {};
+  if (!toPublicKey || !/^G[A-Z2-7]{55}$/.test(toPublicKey) || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+    return res.status(400).json({ success: false, message: 'A valid Stellar destination and positive amount are required.' });
+  }
+  if (!process.env.PAYER_SECRET) {
+    return res.status(503).json({ success: false, message: 'Testnet is not configured: set PAYER_SECRET on the backend.' });
+  }
+  try {
+    const source = Keypair.fromSecret(process.env.PAYER_SECRET);
+    const account = await server.loadAccount(source.publicKey());
+    const transaction = new TransactionBuilder(account, { fee: await server.fetchBaseFee(), networkPassphrase })
+      .addOperation(Operation.payment({ destination: toPublicKey, asset: Asset.native(), amount: Number(amount).toFixed(7) }))
+      .addMemo(Memo.text(String(memo || 'EduPay payment').slice(0, 28)))
+      .setTimeout(180)
+      .build();
+    transaction.sign(source);
+    const result = await server.submitTransaction(transaction);
+    const payment = { hash: result.hash, date: result.created_at || new Date().toISOString(), status: 'Confirmed on Testnet', receiver: toPublicKey, amount: String(amount) };
+    transactions.unshift(payment);
+    return res.json({ success: true, data: payment });
+  } catch (error) {
+    console.error('Stellar payment failed:', error.response?.data || error.message);
+    return res.status(502).json({ success: false, message: 'Stellar rejected the payment. Check that the payer account is funded on Testnet.' });
+  }
 });
 
-// POST /api/stellar/pay
-router.post("/pay", (req, res) => {
-  const { fromSecret, toPublicKey, amount } = req.body;
-
-  // Simulate a successful payment
-  const newPayment = {
-    hash: Math.random().toString(36).substring(2, 10),
-    date: new Date().toISOString(),
-    status: "Success",
-    fromSecret,
-    toPublicKey,
-    amount,
-  };
-
-  mockTransactions.unshift(newPayment); // add to the top
-
-  res.json({
-    success: true,
-    message: "Payment simulated successfully",
-    data: newPayment,
-  });
-});
-
-export default router;
+module.exports = router;
