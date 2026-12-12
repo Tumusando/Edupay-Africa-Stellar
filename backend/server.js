@@ -2,13 +2,17 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const express = require('express');
-const cors = require('cors');
-const bodyParser = require('body-parser');
 const stellarRoutes = require('./routes/stellar');
 
 const app = express();
-app.use(cors());
-app.use(bodyParser.json());
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+app.use(express.json());
 
 app.use("/api/stellar", stellarRoutes);
 
